@@ -45,3 +45,22 @@ fn main() {
         println!()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::inference::InferenceError;
+    use std::assert_matches;
+
+    #[test]
+    fn it_works() {
+        assert_matches!(get_ty("(\\x.x) 1"), Ok(Type::Int));
+        assert_matches!(get_ty("\\x.x x"), Err(InferenceError::UnificationError(_)));
+        assert_matches!(get_ty("\\x.x y"), Err(InferenceError::UnboundVariable(_)));
+        assert_matches!(get_ty("(\\f. \\x. f x) (\\x. x) 1"), Ok(Type::Int));
+    }
+
+    fn get_ty(expr: &str) -> Result<Type, InferenceError<'_>> {
+        infer(&lambda_expression().parse(expr).unwrap())
+    }
+}
